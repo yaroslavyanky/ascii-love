@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Love</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<div class="wrap">
+<main id="stage" class="solo">
+<canvas id="screen" width="1080" height="1200" role="img" aria-label="Анимация из розовых и синих символов"></canvas>
+<button id="hold" title="Пауза / Продолжить (пробел)" aria-label="Пауза"></button>
+<button id="view" title="Скрыть / Показать код (С)" aria-label="Скрыть код"></button>
+</main>
+<aside>
+<h1><b>ascii</b><em>.love</em></h1>
+<p>Выбери фото на тёмном фоне. Если на снимке двое, сдвинь границу цвета между ними.</p>
+<label class="file">Выбрать фото<input id="photo" type="file" accept="image/*"></label>
+<label>Яркость<input id="gain" type="range" min="40" max="220" value="100"></label>
+<label>Глубина теней<input id="black" type="range" min="0" max="80" value="0"></label>
+<label id="splitRow" hidden style="display:none">Граница цветов<input id="split" type="range" min="0" max="100" value="50"></label>
+<div class="options">
+<label><input id="swap" type="checkbox"> Поменять цвета</label>
+<label><input id="code" type="checkbox"> Код внизу</label>
+</div>
+<button id="save">Скачать анимацию в HTML ↓</button>
+<p id="result" aria-live="polite">Нажми на силуэты для паузы. Фото обрабатывается прямо в браузере.</p>
+</aside>
+</div>
+
+<script src="portrait.js"></script>
+<script src="animation.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
