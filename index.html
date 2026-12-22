@@ -22,5 +22,101 @@
 <script src="./ASCII-Love/portrait.js"></script>
 <script src="./ASCII-Love/animation.js"></script>
 <script>startAnimation(PORTRAIT)</script>
+<style>
+  body {overflow:hidden; touch-action:manipulation}
+  #sky {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+</style>
+<canvas id="sky" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const sky = document.getElementById('sky'), g = sky.getContext('2d');
+  const stage = document.getElementById('stage'), hold = document.getElementById('hold');
+  const colors = ['#52baff','#ff639e'], signs = '01+*:;.%x<>/8';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const random = Math.random, tau = Math.PI * 2;
+  let w,h,box,rain,hearts,bursts=[],time=0,last=0;
+  function fit(){
+    w=innerWidth; h=innerHeight;
+    const d=Math.min(devicePixelRatio || 1,2);
+    sky.width=Math.round(w*d); sky.height=Math.round(h*d);
+    g.setTransform(d,0,0,d,0,0);
+    g.textAlign='center'; g.textBaseline='middle';
+    box=stage.getBoundingClientRect();
+    const seeds=n=>Array.from({length:n},(_,i)=>({
+      x:(i+random())/n*w,y:random(),v:12+random()*27,p:random()*tau,
+      size:10+Math.floor(random()*6),length:3+Math.floor(random()*7)
+    }));
+    rain=seeds(Math.min(180,Math.ceil(w*h/6900)));
+    hearts=seeds(Math.min(28,Math.max(7,Math.ceil(w*h/57000))));
+    last=-100;
+  }
+  function mark(x,y,s,c,a,sign){
+    if(a<.012)return;
+    g.font=s+'px monospace';g.fillStyle=colors[c];g.globalAlpha=Math.min(1,a);
+    g.fillText(sign,x,y);
+  }
+  function heart(x,y,s,c,a,filled=false){
+    g.save();g.translate(x,y);g.scale(s,s);
+    g.strokeStyle=g.fillStyle=colors[c];g.globalAlpha=a;g.lineWidth=1.2/s;
+    g.beginPath();g.moveTo(0,.46);
+    g.bezierCurveTo(-1,-.2,-.32,-.76,0,-.23);
+    g.bezierCurveTo(.32,-.76,1,-.2,0,.46);
+    if(filled)g.fill();else g.stroke();g.restore();
+  }
+  function frame(now){
+    requestAnimationFrame(frame);
+    const paused=hold.getAttribute('aria-label')==='Продолжить'||reduce.matches;
+    if(now-last<32 || (paused && last>0 && !bursts.length))return;
+    if(!paused) time+=Math.min(.08,(now-last)/1000);
+    last=now;
+    g.clearRect(0,0,w,h);
+    const pulse=Math.sin(time*tau/6-.55);
+    for(let i=0;i<2;i++){
+      const x=w*i, y=h*(.5+(i?-.09:.09));
+      const glow=g.createRadialGradient(x,y,0,x,y,Math.max(w*.52,h*.72));
+      glow.addColorStop(0,i?'#fa176f':'#007bfa');glow.addColorStop(1,'transparent');
+      g.globalAlpha=.18+.045*pulse;g.fillStyle=glow;g.fillRect(0,0,w,h);
+    }
+    for(const r of rain){
+      const y=(r.y*(h+180)+time*r.v)%(h+180)-15;
+      const a=.33+.16*Math.sin(time*.8+r.p);
+      for(let j=0;j<r.length;j++){
+        const key=Math.floor(r.p*93+j*7+time*.8);
+        mark(r.x,y-j*16,r.size,+(r.x>w/2),a*(1-j/r.length)**2,signs[key%signs.length]);
+      }
+    }
+    for(const r of hearts){
+      const y=h+20-(r.y*(h+40)+time*r.v*.47)%(h+40);
+      heart(r.x+10*Math.sin(time*.72+r.p),y,r.size+2,+(r.x>w/2),.49+.21*Math.sin(r.p+time));
+    }
+    // Fade the background over the portrait without introducing a hard border.
+    g.save();g.globalCompositeOperation='destination-out';g.globalAlpha=1;
+    g.translate(box.left+box.width/2,box.top+box.height/2);
+    g.scale(box.width/2,box.height/2);
+    const mask=g.createRadialGradient(0,0,.48,0,0,1.42);
+    mask.addColorStop(0,'black');mask.addColorStop(.53,'rgba(0,0,0,.94)');mask.addColorStop(1,'transparent');
+    g.fillStyle=mask;g.fillRect(-2,-2,4,4);g.restore();
+    bursts=bursts.filter(b=>{
+      const t=Math.max(0,(now-b.start)/1000);
+      if(t>=1)return false;
+      const reach=1-(1-t)**3;
+      heart(b.x+b.dx*reach,b.y+b.dy*reach+52*t*t,b.s*(1-.5*t),b.c,(1-t)**1.35,b.fill);
+      return true;
+    });
+  }
+  addEventListener('pointerdown',e=>{
+    if(reduce.matches||!e.isPrimary||e.button!==0)return;
+    for(let i=0;i<14;i++){
+      const a=tau*(i+random()*.5)/14,v=36+random()*82;
+      bursts.push({x:e.clientX,y:e.clientY,start:performance.now(),
+        dx:v*Math.cos(a),dy:v*Math.sin(a)-33,s:10+random()*12,c:i%2,fill:i%3===0});
+    }
+    bursts=bursts.slice(-112);
+  });
+  new ResizeObserver(fit).observe(stage);
+  addEventListener('resize',fit);
+  fit();requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
