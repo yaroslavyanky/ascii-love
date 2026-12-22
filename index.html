@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Love</title>
+  <meta name="theme-color" content="#010104">
+  <meta name="description" content="Два силуэта из розовых и синих символов. Нажми на анимацию, чтобы сделать паузу.">
+  <meta property="og:title" content="ASCII Love">
+  <meta property="og:description" content="Объятие из тысяч мерцающих символов">
+  <meta property="og:image" content="https://yaroslavyanky.github.io/ascii-love/preview.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28L4 16C-5 5 10-2 16 8C22-2 37 5 28 16Z' fill='%23ff75ae'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./ASCII-Love/style.css">
+</head>
+<body>
+<main id="stage" class="solo">
+<canvas id="screen" width="1080" height="1200" role="img" aria-label="Анимация из розовых и синих символов"></canvas>
+<button id="hold" title="Пауза / Продолжить (пробел)" aria-label="Пауза"></button>
+<button id="view" title="Скрыть / Показать код (С)" aria-label="Показать код"></button>
+</main>
+<script src="./ASCII-Love/portrait.js"></script>
+<script src="./ASCII-Love/animation.js"></script>
+<script>startAnimation(PORTRAIT)</script>
+</body>
+</html>
